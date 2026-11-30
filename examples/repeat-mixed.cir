@@ -1,0 +1,8 @@
+# Each iteration decreases total by 5.
+total: u32 = 72;
+decrease = 8;
+increase = 3;
+6 {
+    total -= decrease;
+    total += increase
+}!

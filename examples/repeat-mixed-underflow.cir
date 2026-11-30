@@ -1,0 +1,6 @@
+# The first update underflows even though the final value would be 4.
+total: u32 = 4;
+1 {
+    total -= 8;
+    total += 8
+}!
