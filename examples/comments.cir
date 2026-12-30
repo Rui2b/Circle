@@ -1,0 +1,3 @@
+// Circle accepts C-style line comments.
+total: u32 = 40; // comments can follow an expression
+42!
