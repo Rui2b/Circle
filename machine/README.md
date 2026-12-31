@@ -1,5 +1,7 @@
 # 机器码实验：图形界面引导
 
+三平台发行边界、安装路径和原生格式见 [跨平台发行设计](../docs/platform-support.md)。本目录当前可重建并实测的正式目标仍是 Windows x64 PE；Linux ELF64 与 macOS Mach-O 镜像完成前，不把它们标为已支持。
+
 本目录与上一版原型分开，用于重新开始制作。`gui-bootstrap.hex` 直接记录手写的十六进制文件字节；它没有通过汇编器或高级语言编译器生成。文件包含 PE 头、x86-64 指令、Windows 导入表和文本。
 
 Windows 自带的 `certutil` 可以把这些字节转换为可执行文件：
