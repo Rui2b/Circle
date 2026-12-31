@@ -1,8 +1,8 @@
 # Circle
 
-Circle 是一个面向系统编程的语言原型。编译器和安装器的新版实现直接维护 x86-64 十六进制机器码，当前支持 Windows x64。
+Circle 是一个面向系统编程的语言原型。编译器和安装器的新版实现直接维护 x86-64 十六进制机器码。当前可运行目标是 Windows x64；Linux x86-64 和 macOS（x86-64/arm64）已经定义了原生发行契约，但尚未伪称为可运行支持。详见 [跨平台发行设计](docs/platform-support.md)。
 
-## 安装与运行
+## 安装与运行（Windows x64）
 
 双击 [CircleSetup.exe](CircleSetup.exe)，选择中文或 English，然后确认安装。安装器将内置的 `circle.exe` 安装到当前用户的 `%LOCALAPPDATA%\Circle`，无需管理员权限。
 
@@ -24,3 +24,7 @@ circle build examples\repeat.cir -o repeat.exe
 支持 `.cir` 源码、`u8`、`u16`、`u32`、局部变量和赋值、整数算术与位运算、单数字输入、标准输出、条件表达式及固定步长的计数循环。整数支持十进制、二进制、八进制和十六进制，可用 `_` 分组，例如 `1_000` 或 `0B1111_1111`。源码支持以 `#` 或 `//` 开始的行注释。当前语法和限制见 [机器码说明](machine/README.md)，后续工作见 [开发任务清单](ROADMAP.md)。
 
 `cc.exe`、`cc.hex` 和栈语言示例来自早期原型。新版入口为 `circle.exe`。
+
+## 其他平台
+
+Linux 和 macOS 不能直接运行 `CircleSetup.exe` 或 `machine/circle.exe`：它们是 Windows PE 文件。对应平台必须提供 ELF64 或 Mach-O 原生机器码镜像及图形安装器；在这些镜像完成并通过实机测试前，仓库不会把它们标为已支持。三平台的命令和 `.cir` 源文件格式保持一致，发行计划见 [跨平台发行设计](docs/platform-support.md)。
