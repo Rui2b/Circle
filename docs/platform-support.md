@@ -20,10 +20,10 @@
 | 平台 | 原生格式 | 发行入口 | 默认用户安装位置 | 命令入口 | 当前状态 |
 | --- | --- | --- | --- | --- | --- |
 | Windows x86-64 | PE32+ | `CircleSetup.exe` | `%LOCALAPPDATA%\\Circle` | `circle ...` | 已有可运行机器码实现 |
-| Linux x86-64 | ELF64 | `CircleSetup-linux-x86_64` | `$HOME/.local/share/circle`，命令链接到 `$HOME/.local/bin/circle` | `circle ...` | 目标已定义，原生 ELF 尚未交付 |
-| macOS x86-64/arm64 | Mach-O（分别签名，或 universal 2） | `CircleSetup-macos-universal` | `$HOME/Library/Application Support/Circle`，命令链接到 `$HOME/.local/bin/circle` | `circle ...` | 目标已定义，原生 Mach-O 尚未交付 |
+| Linux x86-64 | ELF64 | `CircleSetup-linux-x86_64` | `$HOME/.local/share/circle`，命令链接到 `$HOME/.local/bin/circle` | `circle ...` | 已交付机器码引导程序；完整编译器/安装器仍在实现 |
+| macOS x86-64/arm64 | Mach-O（分别签名，或 universal 2） | `CircleSetup-macos-universal` | `$HOME/Library/Application Support/Circle`，命令链接到 `$HOME/.local/bin/circle` | `circle ...` | 已交付 x86-64 机器码引导程序；arm64 和完整安装器仍在实现 |
 
-PE、ELF 和 Mach-O 不是可互换的文件格式。每个平台必须有自己的手写机器码镜像；Windows 的 `circle.exe` 不能在 Linux 或 macOS 上伪装成支持版本。当前仓库只把 Windows 目标标记为可运行，另外两个目标在没有相应原生镜像和实机测试前不会标记为已支持。
+PE、ELF 和 Mach-O 不是可互换的文件格式。每个平台必须有自己的手写机器码镜像；Windows 的 `circle.exe` 不能在 Linux 或 macOS 上伪装成支持版本。当前仓库把 Windows 目标标记为可运行；Linux 和 macOS x86-64 现有机器码文件是启动验证程序，只输出平台引导信息，不能冒充完整编译器或安装器支持。
 
 ## PATH 与权限
 

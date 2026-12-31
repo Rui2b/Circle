@@ -2,6 +2,13 @@
 
 三平台发行边界、安装路径和原生格式见 [跨平台发行设计](../docs/platform-support.md)。本目录当前可重建并实测的正式目标仍是 Windows x64 PE；Linux ELF64 与 macOS Mach-O 镜像完成前，不把它们标为已支持。
 
+本轮新增两个原生引导镜像：`linux-circle-bootstrap.hex` 是 ELF64 x86-64，`macos-circle-x64-bootstrap.hex` 是 Mach-O x86-64。它们只通过平台系统调用输出引导信息，用来验证头部、入口和调用约定；它们不是完整的 Circle 编译器或图形安装器。目标系统上可用对应的十六进制转换工具重建：
+
+```text
+certutil -f -decodehex machine\linux-circle-bootstrap.hex circle-linux-bootstrap 4
+certutil -f -decodehex machine\macos-circle-x64-bootstrap.hex circle-macos-x64-bootstrap 4
+```
+
 本目录与上一版原型分开，用于重新开始制作。`gui-bootstrap.hex` 直接记录手写的十六进制文件字节；它没有通过汇编器或高级语言编译器生成。文件包含 PE 头、x86-64 指令、Windows 导入表和文本。
 
 Windows 自带的 `certutil` 可以把这些字节转换为可执行文件：
