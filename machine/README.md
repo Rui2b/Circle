@@ -86,9 +86,9 @@ $LASTEXITCODE
 
 `circle build 源文件.cir -o 输出.exe` 生成 1.5 KiB 的 Windows x64 程序。编译器将除最后一个操作数外的各项合为一个部分和。生成的程序先检查 `%LOCALAPPDATA%\Circle\circle.exe` 是否存在且为文件，失败时立即以 126 退出，再根据源码完成求和、读取输入、选支或计数循环，并输出结果或以结果退出。安装检查限于文件路径，尚未校验身份、签名或版本。输出文件已存在时返回 `Cannot write output.`。编译器内嵌 [exit-template.hex](exit-template.hex) 的 PE 字节，生成时写入文件偏移 `0x0281` 和 `0x0287` 的操作数、偏移 `0x0298` 的模式标记，以及偏移 `0x029c` 的运行期非零分支结果或循环次数。图形安装器会创建该安装路径。
 
-## 双语图形安装器
+## 双语 UI 安装器
 
-[CircleSetup.exe](../CircleSetup.exe) 现在使用 `installer/` 中的图形安装器源码，提供深色渐变、多语言下拉、安装路径、PATH 复选框、进度和完成页。它内含当前版本的机器码编译器，确认后安装到 `%LOCALAPPDATA%\Circle\circle.exe`，使用同目录临时文件写入，再替换目标。取消不写入文件。机器码版旧安装器仍可由 `circle-setup.hex` 重建。
+[CircleSetup.exe](../CircleSetup.exe) 现在使用 `installer/` 中的 UI 安装器源码，提供深色渐变、多语言下拉、安装路径、PATH 复选框、进度和完成页。它内含当前版本的机器码编译器，确认后安装到 `%LOCALAPPDATA%\Circle\circle.exe`，使用同目录临时文件写入，再替换目标。取消不写入文件。机器码版旧安装器仍可由 `circle-setup.hex` 重建。
 
 `CircleSetup.exe --quiet` 执行相同的文件安装和 PATH 更新。安装器保留用户 PATH 的原有内容和注册表值类型，按大小写不敏感的完整目录项检查重复。对可展开值，还识别 `%LOCALAPPDATA%\Circle`。更新后向 Windows 发送环境变更通知。
 

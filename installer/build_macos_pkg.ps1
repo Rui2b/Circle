@@ -1,4 +1,7 @@
-param([string]$Output = "final/macOS/CircleSetup-macos-x64.pkg")
+param(
+    [string]$Output = "final/macOS/CircleSetup-macos-x64.pkg",
+    [string]$Binary = ""
+)
 
 function BeBytes([UInt64]$Value, [int]$Count) {
     $raw = [BitConverter]::GetBytes($Value)
@@ -58,8 +61,8 @@ function CpioTrailerBytes {
     return $ms.ToArray()
 }
 
-$hex = ((Get-Content 'machine/macos-circle-x64-bootstrap.hex') -join '') -replace '\s',''
-$payload = GzipBytes (CpioBytes 'usr/local/bin/circle' (HexBytes $hex))
+$payloadData = if($Binary) { [IO.File]::ReadAllBytes($Binary) } else { $hex = ((Get-Content 'machine/macos-circle-x64-bootstrap.hex') -join '') -replace '\s',''; HexBytes $hex }
+$payload = GzipBytes (CpioBytes 'Applications/CircleSetup' $payloadData)
 $distribution = [Text.Encoding]::UTF8.GetBytes('<?xml version="1.0" encoding="utf-8"?><installer-script minSpecVersion="1"><title>Circle</title><options customize="never" require-scripts="false"/><domains enable_anywhere="false" enable_currentUserHome="true" enable_localSystem="false"/><choices-outline><line choice="default"/></choices-outline><choice id="default" visible="false" title="Circle"><pkg-ref id="com.rui2b.circle"/></choice><pkg-ref id="com.rui2b.circle" version="0.1.0" onConclusion="none">#Payload</pkg-ref></installer-script>')
 
 $distOffset = [UInt64]0

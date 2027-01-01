@@ -1,0 +1,51 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="CircleSetupCrossPlatform.MainWindow"
+        Width="900" Height="600" CanResize="False" WindowStartupLocation="CenterScreen"
+        Title="Circle Installer" Background="#080C20">
+  <Border CornerRadius="18" BorderBrush="#405477" BorderThickness="1" Padding="42">
+    <Border.Background>
+      <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#05091B" Offset="0" />
+        <GradientStop Color="#17184A" Offset="0.55" />
+        <GradientStop Color="#332064" Offset="1" />
+      </LinearGradientBrush>
+    </Border.Background>
+    <Grid RowDefinitions="Auto,*,Auto">
+      <DockPanel Grid.Row="0">
+        <TextBlock x:Name="TitleText" Text="Circle Installer" FontSize="28" FontWeight="SemiBold" Foreground="White" />
+        <ComboBox x:Name="LanguageBox" Width="150" SelectedIndex="0" DockPanel.Dock="Right" SelectionChanged="LanguageChanged">
+          <ComboBoxItem Content="English" />
+          <ComboBoxItem Content="简体中文" />
+        </ComboBox>
+      </DockPanel>
+      <Grid Grid.Row="1" Margin="0,36,0,20">
+        <StackPanel x:Name="WelcomePage" HorizontalAlignment="Center" VerticalAlignment="Center">
+          <TextBlock x:Name="WelcomeText" Text="Welcome to Circle" FontSize="34" Foreground="White" HorizontalAlignment="Center" />
+          <TextBlock x:Name="WelcomeSubText" Text="A simple, fast systems programming language." FontSize="18" Foreground="#D7D9EE" Margin="0,18,0,0" HorizontalAlignment="Center" />
+        </StackPanel>
+        <StackPanel x:Name="PathPage" IsVisible="False" HorizontalAlignment="Center" VerticalAlignment="Center" Width="650">
+          <TextBlock x:Name="PathTitle" Text="Install location" FontSize="28" Foreground="White" />
+          <TextBox x:Name="PathBox" Height="42" Margin="0,18,0,16" FontSize="16" />
+          <CheckBox x:Name="PathCheck" IsChecked="True" Foreground="White" FontSize="16" Content="Add Circle to PATH" />
+        </StackPanel>
+        <StackPanel x:Name="ProgressPage" IsVisible="False" HorizontalAlignment="Center" VerticalAlignment="Center" Width="650">
+          <TextBlock x:Name="ProgressTitle" Text="Installing Circle" FontSize="28" Foreground="White" />
+          <ProgressBar x:Name="InstallProgress" Height="12" Margin="0,28,0,16" Minimum="0" Maximum="100" />
+          <TextBlock x:Name="ProgressText" Text="Preparing…" FontSize="16" Foreground="#D7D9EE" />
+        </StackPanel>
+        <StackPanel x:Name="FinishPage" IsVisible="False" HorizontalAlignment="Center" VerticalAlignment="Center">
+          <TextBlock x:Name="FinishTitle" Text="Circle is installed" FontSize="34" Foreground="White" HorizontalAlignment="Center" />
+          <TextBlock x:Name="FinishSubText" Text="Open a new terminal and run circle --help" FontSize="18" Foreground="#D7D9EE" Margin="0,18,0,0" HorizontalAlignment="Center" />
+        </StackPanel>
+      </Grid>
+      <DockPanel Grid.Row="2">
+        <Button x:Name="CancelButton" Content="Cancel" Click="CancelClicked" DockPanel.Dock="Left" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+          <Button x:Name="BackButton" Content="Back" Click="BackClicked" IsEnabled="False" Margin="8,0,0,0" />
+          <Button x:Name="ContinueButton" Content="Continue" Click="ContinueClicked" Margin="8,0,0,0" />
+        </StackPanel>
+      </DockPanel>
+    </Grid>
+  </Border>
+</Window>
