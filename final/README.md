@@ -4,19 +4,14 @@
 
 ## Windows x64
 
-`windows/` 包含当前可运行的现代图形安装器：
+`windows/` 只包含一个可运行的自包含文件：`CircleSetup.exe`。
 
-- `CircleSetup.exe`
-- `CircleSetup.dll`
-- `CircleSetup.deps.json`
-- `CircleSetup.runtimeconfig.json`
-
-安装器使用深色渐变界面，支持 English / 简体中文、安装路径、PATH、进度和完成页。它需要 .NET 10 Desktop Runtime；Circle 编译器负载仍是手写 x86-64 机器码。
+安装器使用深色渐变界面，支持 English / 简体中文、安装路径、PATH、进度和完成页。Circle 编译器负载仍是手写 x86-64 机器码。
 
 ## Linux x86-64
 
-`linux/` 当前包含 `CircleSetup-linux-x86_64-bootstrap.hex`。这是 ELF64 机器码引导镜像，只用于验证平台入口和系统调用，尚不是完整编译器或图形安装器。
+`linux/` 包含单个 `CircleSetup-linux-amd64.deb`。包内是 ELF64 机器码引导程序，只用于验证平台入口和系统调用，尚不是完整编译器或图形安装器。
 
 ## macOS x86-64
 
-`macos/` 当前包含 `CircleSetup-macos-x64-bootstrap.hex`。这是 Mach-O x86-64 机器码引导镜像，只用于验证平台入口和系统调用，尚不是完整编译器或图形安装器。
+`macos/` 包含单个 `CircleSetup-macos-x64.pkg`。包内是 Mach-O x86-64 机器码引导程序，只用于验证平台入口和系统调用，尚不是完整编译器或图形安装器。
