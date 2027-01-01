@@ -88,7 +88,7 @@ $LASTEXITCODE
 
 ## 双语图形安装器
 
-[CircleSetup.exe](../CircleSetup.exe) 内含当前版本的编译器，并使用项目 logo 作为 Windows 图标。默认显示中英文选择、安装确认及结果提示。确认后安装到 `%LOCALAPPDATA%\Circle\circle.exe`，使用同目录临时文件写入，再替换目标。取消不写入文件。
+[CircleSetup.exe](../CircleSetup.exe) 现在使用 `installer/` 中的图形安装器源码，提供深色渐变、多语言下拉、安装路径、PATH 复选框、进度和完成页。它内含当前版本的机器码编译器，确认后安装到 `%LOCALAPPDATA%\Circle\circle.exe`，使用同目录临时文件写入，再替换目标。取消不写入文件。机器码版旧安装器仍可由 `circle-setup.hex` 重建。
 
 `CircleSetup.exe --quiet` 执行相同的文件安装和 PATH 更新。安装器保留用户 PATH 的原有内容和注册表值类型，按大小写不敏感的完整目录项检查重复。对可展开值，还识别 `%LOCALAPPDATA%\Circle`。更新后向 Windows 发送环境变更通知。
 

@@ -4,7 +4,7 @@ Circle 是一个面向系统编程的语言原型。编译器和安装器的新�
 
 ## 安装与运行（Windows x64）
 
-双击 [CircleSetup.exe](CircleSetup.exe)，选择中文或 English，然后确认安装。安装器将内置的 `circle.exe` 安装到当前用户的 `%LOCALAPPDATA%\Circle`，无需管理员权限。
+双击 [CircleSetup.exe](CircleSetup.exe)，在深色渐变图形界面中选择中文或 English，然后确认安装。安装器将内置的机器码 `circle.exe` 安装到当前用户的 `%LOCALAPPDATA%\Circle`，无需管理员权限。Windows 图形安装器源码位于 [installer](installer)，当前发布版依赖 .NET 10 Desktop Runtime。
 
 安装器会将安装目录加入当前用户的 PATH。安装完成后打开一个新终端，即可运行：
 

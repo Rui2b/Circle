@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk.WindowsDesktop">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>CircleSetup</AssemblyName>
+    <RootNamespace>CircleSetup</RootNamespace>
+    <ApplicationIcon>..\logo\circle.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="..\machine\circle.exe" Link="Payload\circle.exe" />
+    <Resource Include="..\logo\circle.ico" Link="circle.ico" />
+  </ItemGroup>
+</Project>
