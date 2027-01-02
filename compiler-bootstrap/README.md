@@ -9,11 +9,13 @@ def main() -> i32:
     return 42
 ```
 
-The bootstrap currently accepts exactly one `main` function, no parameters, return type `i32` or `u32`, and one decimal integer return statement indented by four spaces. Signed `i32` values and the full `u32` range are checked. This is a real native-code output slice, not yet the complete Circle compiler; parameters, calls, locals, expressions, pointers, structs, and other target platforms remain to implement.
+The bootstrap currently accepts exactly one `main` function with no parameters, return type `i32` or `u32`, indented local assignments, and one final return statement. It checks signed `i32` and unsigned `u32` ranges and supports decimal literals, local names, parentheses, unary signs, addition, subtraction, and multiplication with normal precedence. This is a real native-code output slice, not yet the complete Circle compiler; parameters, function calls, runtime variables, control flow, pointers, structs, and other target platforms remain to implement.
 
 ```powershell
 .\circle-bootstrap.exe build examples\return.cir -o return.exe
 .\circle-bootstrap.exe run examples\negative-return.cir
+.\circle-bootstrap.exe build examples\locals.cir -o locals.exe
+.\circle-bootstrap.exe build examples\precedence.cir -o precedence.exe
 ```
 
-`run` compiles to a temporary native PE and returns the program's process exit code. `build` writes a standalone PE executable.
+`run` evaluates the supported static-return program and returns its process exit code. `build` writes a standalone native PE executable.

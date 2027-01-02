@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using System.Globalization;
+using System.Numerics;
 using System.Text;
 
 namespace CircleBootstrap;
@@ -24,15 +25,8 @@ internal static class Program
         {
             if (args.Length == 2 && args[0] == "run")
             {
-                string temp = Path.Combine(Path.GetTempPath(), $"circle-bootstrap-{Guid.NewGuid():N}.exe");
-                try
-                {
-                    CompileFile(args[1], temp);
-                    using var process = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(temp) { UseShellExecute = false });
-                    process!.WaitForExit();
-                    return process.ExitCode;
-                }
-                finally { if (File.Exists(temp)) File.Delete(temp); }
+                string source = File.ReadAllText(args[1], Encoding.UTF8);
+                return unchecked((int)ParseMainReturn(source));
             }
 
             if (args.Length == 4 && args[0] == "build" && args[2] == "-o")
@@ -75,6 +69,7 @@ internal static class Program
         int returnIndex = -1;
         string returnExpression = "";
         string returnType = "";
+        var locals = new Dictionary<string, BigInteger>(StringComparer.Ordinal);
 
         for (int i = 0; i < lines.Length; i++)
         {
@@ -92,14 +87,14 @@ internal static class Program
                 continue;
             }
 
-            if (i == headerIndex + 1)
+            int indent = FirstNonSpace(lines[i]);
+            if (indent != 4)
+                throw new SourceError(i + 1, indent + 1, "expected an indented function body (four spaces)");
+            string body = line.Trim();
+            if (returnIndex >= 0)
+                throw new SourceError(i + 1, indent + 1, "return must be the last statement in main");
+            if (body.StartsWith("return ", StringComparison.Ordinal))
             {
-                int indent = FirstNonSpace(lines[i]);
-                if (indent != 4)
-                    throw new SourceError(i + 1, indent + 1, "expected an indented function body (four spaces)");
-                string body = line.Trim();
-                if (!body.StartsWith("return ", StringComparison.Ordinal))
-                    throw new SourceError(i + 1, indent + 1, "expected a return statement");
                 returnExpression = body[7..].Trim();
                 if (returnExpression.Length == 0)
                     throw new SourceError(i + 1, indent + 8, "expected an integer return value");
@@ -107,27 +102,155 @@ internal static class Program
                 continue;
             }
 
-            throw new SourceError(i + 1, FirstNonSpace(lines[i]) + 1, "this bootstrap compiler accepts one main function and one return statement");
+            int equals = body.IndexOf('=');
+            if (equals < 0)
+                throw new SourceError(i + 1, indent + 1, "expected a variable assignment or return statement");
+            string left = body[..equals].Trim();
+            string expression = body[(equals + 1)..].Trim();
+            if (expression.Length == 0)
+                throw new SourceError(i + 1, indent + equals + 2, "expected an integer expression");
+
+            string name;
+            string? declaredType = null;
+            int colon = left.IndexOf(':');
+            if (colon >= 0)
+            {
+                name = left[..colon].Trim();
+                declaredType = left[(colon + 1)..].Trim();
+                if (declaredType is not "i32" and not "u32")
+                    throw new SourceError(i + 1, indent + colon + 2, "local type must be i32 or u32");
+            }
+            else name = left;
+            if (!IsIdentifier(name))
+                throw new SourceError(i + 1, indent + 1, "invalid local variable name");
+            if (locals.ContainsKey(name))
+                throw new SourceError(i + 1, indent + 1, "duplicate local variable");
+
+            var parser = new ExpressionParser(expression, locals, i + 1, indent + equals + 2);
+            BigInteger value = parser.Parse();
+            string type = declaredType ?? (value < 0 || value <= int.MaxValue ? "i32" : "u32");
+            if (!Fits(value, type))
+                throw new SourceError(i + 1, indent + equals + 2, $"value is out of range for {type}");
+            locals.Add(name, value);
         }
 
         if (headerIndex < 0) throw new SourceError(1, 1, "missing main function");
         if (returnIndex < 0) throw new SourceError(headerIndex + 2, 5, "missing return statement");
 
-        string expression = returnExpression;
-        int comment = expression.IndexOf('#');
-        if (comment >= 0) expression = expression[..comment].Trim();
-        if (expression.StartsWith("-", StringComparison.Ordinal))
+        int returnColumn = FirstNonSpace(lines[returnIndex]) + 8;
+        var returnParser = new ExpressionParser(returnExpression, locals, returnIndex + 1, returnColumn);
+        BigInteger result = returnParser.Parse();
+        if (!Fits(result, returnType))
+            throw new SourceError(returnIndex + 1, returnColumn, $"return value is out of range for {returnType}");
+        return unchecked((uint)(long)result);
+    }
+
+    private static bool Fits(BigInteger value, string type) => type == "i32"
+        ? value >= int.MinValue && value <= int.MaxValue
+        : value >= BigInteger.Zero && value <= uint.MaxValue;
+
+    private static bool IsIdentifier(string name)
+    {
+        if (name.Length is < 1 or > 32 || !(name[0] is >= 'a' and <= 'z' or >= 'A' and <= 'Z' or '_')) return false;
+        return name.Skip(1).All(c => c is >= 'a' and <= 'z' or >= 'A' and <= 'Z' or >= '0' and <= '9' or '_');
+    }
+
+    private sealed class ExpressionParser(string text, IReadOnlyDictionary<string, BigInteger> locals, int line, int baseColumn)
+    {
+        private int position;
+
+        public BigInteger Parse()
         {
-            if (returnType != "i32" || !uint.TryParse(expression[1..], NumberStyles.None, CultureInfo.InvariantCulture, out uint magnitude) || magnitude > 2147483648u)
-                throw new SourceError(returnIndex + 1, FirstNonSpace(lines[returnIndex]) + 8, "signed i32 return value is out of range");
-            return unchecked(0u - magnitude);
+            BigInteger value = ParseAddSub();
+            SkipSpaces();
+            if (position != text.Length) Fail("unexpected character in expression");
+            if (value < int.MinValue || value > uint.MaxValue) Fail("integer expression is out of range");
+            return value;
         }
 
-        if (!uint.TryParse(expression, NumberStyles.None, CultureInfo.InvariantCulture, out uint value))
-            throw new SourceError(returnIndex + 1, FirstNonSpace(lines[returnIndex]) + 8, "expected a decimal integer literal");
-        if (returnType == "i32" && value > int.MaxValue)
-            throw new SourceError(returnIndex + 1, FirstNonSpace(lines[returnIndex]) + 8, "i32 return value is out of range");
-        return value;
+        private BigInteger ParseAddSub()
+        {
+            BigInteger value = ParseMultiply();
+            while (true)
+            {
+                SkipSpaces();
+                if (Take('+')) value += ParseMultiply();
+                else if (Take('-')) value -= ParseMultiply();
+                else return value;
+                CheckIntermediate(value);
+            }
+        }
+
+        private BigInteger ParseMultiply()
+        {
+            BigInteger value = ParseUnary();
+            while (true)
+            {
+                SkipSpaces();
+                if (!Take('*')) return value;
+                value *= ParseUnary();
+                CheckIntermediate(value);
+            }
+        }
+
+        private BigInteger ParseUnary()
+        {
+            SkipSpaces();
+            if (Take('+')) return ParseUnary();
+            if (Take('-'))
+            {
+                BigInteger value = -ParseUnary();
+                CheckIntermediate(value);
+                return value;
+            }
+            return ParsePrimary();
+        }
+
+        private BigInteger ParsePrimary()
+        {
+            SkipSpaces();
+            if (Take('('))
+            {
+                BigInteger nested = ParseAddSub();
+                SkipSpaces();
+                if (!Take(')')) Fail("expected ')'");
+                return nested;
+            }
+            if (position >= text.Length) Fail("expected an integer expression");
+            if (char.IsAsciiDigit(text[position]))
+            {
+                int start = position;
+                while (position < text.Length && char.IsAsciiDigit(text[position])) position++;
+                if (!BigInteger.TryParse(text.AsSpan(start, position - start), NumberStyles.None, CultureInfo.InvariantCulture, out BigInteger number))
+                    Fail("invalid integer literal");
+                if (number > uint.MaxValue) Fail("integer literal is out of range");
+                return number;
+            }
+            if (text[position] is >= 'a' and <= 'z' or >= 'A' and <= 'Z' or '_')
+            {
+                int start = position++;
+                while (position < text.Length && (char.IsAsciiLetterOrDigit(text[position]) || text[position] == '_')) position++;
+                string name = text[start..position];
+                if (!locals.TryGetValue(name, out BigInteger value)) Fail($"unknown local '{name}'");
+                return value;
+            }
+            Fail("expected an integer expression");
+            return BigInteger.Zero;
+        }
+
+        private void CheckIntermediate(BigInteger value)
+        {
+            if (value < int.MinValue || value > uint.MaxValue) Fail("integer expression is out of range");
+        }
+
+        private bool Take(char expected)
+        {
+            if (position < text.Length && text[position] == expected) { position++; return true; }
+            return false;
+        }
+
+        private void SkipSpaces() { while (position < text.Length && text[position] == ' ') position++; }
+        private void Fail(string message) => throw new SourceError(line, baseColumn + position, message);
     }
 
     private static string StripComment(string line)

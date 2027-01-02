@@ -1,0 +1,4 @@
+def main() -> i32:
+    base: i32 = 40
+    delta = 2
+    return base + delta
