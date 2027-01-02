@@ -9,3 +9,6 @@ installer-crossplatform/Payload/
 final/.package-build/
 final/Linux/ui-build/
 final/macOS/ui-build/
+compiler-bootstrap/bin/
+compiler-bootstrap/obj/
+compiler-bootstrap/publish-win-x64/
